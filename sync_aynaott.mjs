@@ -10,6 +10,11 @@ const BASE_URL = "https://web.aynaott.com";
 const TENANT_ID = "019dd92f-107c-7056-9e79-e5233f6e51d9";
 const USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36";
 
+// Channels that should never be overwritten by AynaOTT auto-sync
+const LOCKED_CHANNELS = new Set([
+    "somoytv"
+]);
+
 // Known name aliases between Turso DB and AynaOTT
 const ALIASES = {
     "tntsports1": "tntsport1",
@@ -146,6 +151,10 @@ async function run() {
         const currentUrl = row[2].value;
 
         let normDb = normalize(name);
+        if (LOCKED_CHANNELS.has(normDb)) {
+            console.log(`[LOCKED] ${name}: Skipping AynaOTT auto-sync to preserve manual stream_url.`);
+            continue;
+        }
         if (ALIASES[normDb]) {
             normDb = ALIASES[normDb];
         }
